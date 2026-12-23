@@ -2,9 +2,11 @@
 pipeline {
 
     // This experiment must run on a Windows Jenkins agent.
-    // For a single-node Windows Jenkins installation, agent any is suitable.
-
     agent any
+
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
 
     options {
         timestamps()
@@ -19,7 +21,6 @@ pipeline {
         stage('1. Checkout') {
             steps {
                 echo 'Retrieving source code from GitHub'
-
                 checkout scm
             }
         }
@@ -79,9 +80,6 @@ pipeline {
                     New-Item -ItemType Directory `
                         -Path $env:STAGING_DIR `
                         -Force | Out-Null
-
-                    # Remove old deployed files so deleted source files
-                    # do not remain in the staging directory.
 
                     Get-ChildItem -Path $env:STAGING_DIR -Force `
                         -ErrorAction SilentlyContinue |
